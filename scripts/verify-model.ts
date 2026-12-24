@@ -1,12 +1,19 @@
 import { createHash } from 'node:crypto'
-import { NodeIO } from '@gltf-transform/core'
 import { structures } from '../src/anatomy'
 import manifest from '../public/models/manifest.json'
+import { modelIO } from './compress-model'
 
 const bytes = new Uint8Array(await Bun.file('public/models/pharynx.glb').arrayBuffer())
 if (createHash('sha256').update(bytes).digest('hex') !== manifest.runtime.sha256)
   throw new Error('Runtime checksum mismatch')
-const doc = await new NodeIO().readBinary(bytes)
+const doc = await (await modelIO()).readBinary(bytes)
+if (
+  !doc
+    .getRoot()
+    .listExtensionsUsed()
+    .some((e) => e.extensionName === 'EXT_meshopt_compression')
+)
+  throw new Error('The runtime model is not meshopt-compressed; run bun run compress:model')
 const nodes = doc.getRoot().listNodes()
 if (nodes.length !== structures.length) throw new Error('Incorrect structure count')
 let triangles = 0
