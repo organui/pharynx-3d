@@ -253,6 +253,11 @@ export default function Viewer(props: Props) {
     readyCallback.current(false)
     async function load() {
       try {
+        // The model is meshopt-compressed. Its decoder (about 8 KB gzipped, with
+        // the WebAssembly inline) downloads alongside the model, not with the page.
+        const decoder = import('three/addons/libs/meshopt_decoder.module.js').then(
+          (module) => module.MeshoptDecoder,
+        )
         const response = await fetch(`${import.meta.env.BASE_URL}models/pharynx.glb`, {
           signal: AbortSignal.any([abort.signal, AbortSignal.timeout(30000)]),
         })
@@ -281,7 +286,7 @@ export default function Viewer(props: Props) {
         if (data.byteLength < 12 || new DataView(data).getUint32(0, true) !== 0x46546c67) {
           throw new Error('The model file is missing or is not a valid GLB.')
         }
-        const gltf = await new GLTFLoader().parseAsync(data, '')
+        const gltf = await new GLTFLoader().setMeshoptDecoder(await decoder).parseAsync(data, '')
         loaded = gltf.scene
         const ids = new Set<string>()
         loaded.traverse((object) => {

@@ -38,8 +38,9 @@
   },
   "runtime": {
     "file": "pharynx.glb",
-    "bytes": 7148788,
-    "sha256": "70d3992cc103ab18f1e9598582cf84c21cc4cbc4d1e65f3853a78efc2961202d"
+    "bytes": 1339048,
+    "sha256": "cf88de968e24ed96e8cee769748cfae301ad7eba6339e0ae6fa75f876e55b195",
+    "compression": "EXT_meshopt_compression + KHR_mesh_quantization"
   },
   "structures": [
     {
